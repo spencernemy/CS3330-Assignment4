@@ -1970,3 +1970,282 @@ Send me the console output afterward. Compilation is now confirmed, but we still
 ### Reflection
 
 I accepted most of the AI output. A lot of it was actually just information to help me understand the assignment and each task that I needed to complete. I did verify the code and approved it, and it seemed to work correctly. I am satisfied with its results.
+
+## Max Limpiphiphatn
+
+I used claude sonnet 5.5 med for this assignment
+### AI IN
+i have an assignment where im pretty sure i need to convert java maven test files into the actual source using these design patterns: strategy pattern, abstract factory patter, singleton pattern and adapter pattern. 
+
+What can you with this:
+
+
+
+package edu.oop.guild.notification;
+
+import edu.oop.guild.creature.CloudDragon;
+import edu.oop.guild.model.DeliveryPlan;
+import edu.oop.guild.model.DeliveryRequest;
+import edu.oop.guild.model.PackageType;
+import edu.oop.guild.model.RealmType;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class NotificationAdapterTest {
+    @Test
+    void legacyOwlScrollDispatchesValidScroll() {
+        LegacyOwlScroll owlScroll = new LegacyOwlScroll();
+        assertEquals("Owl scroll sent to Sky Kingdom: The muffins have landed",
+                owlScroll.dispatchScroll("Sky Kingdom", "The muffins have landed"));
+    }
+
+    static Stream<Arguments> invalidScrolls() {
+        return Stream.of(
+                Arguments.of(null, "Hi"),
+                Arguments.of("   ", "Hi"),
+                Arguments.of("Sky", null),
+                Arguments.of("Sky", "   ")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidScrolls")
+    void legacyOwlScrollRejectsBlankInputs(String recipient, String inscription) {
+        assertThrows(IllegalArgumentException.class, () -> new LegacyOwlScroll().dispatchScroll(recipient, inscription));
+    }
+
+    @Test
+    void adapterTurnsDeliveryPlanIntoLegacyScrollMessage() {
+        DeliveryRequest request = new DeliveryRequest(PackageType.POTION, 3, 4, RealmType.SKY, true);
+        DeliveryPlan plan = new DeliveryPlan(request, new CloudDragon(), "☁ Potion case to Sky Kingdom ☁", 26);
+        NotificationChannel channel = new OwlScrollNotificationAdapter(new LegacyOwlScroll());
+
+        assertEquals("Owl scroll sent to Sky Kingdom: Nimbus the Cloud Dragon delivers ☁ Potion case to Sky Kingdom ☁ for 26 coins",
+                channel.send(plan));
+    }
+
+    @Test
+    void adapterRejectsNullLegacyScroll() {
+        assertThrows(NullPointerException.class, () -> new OwlScrollNotificationAdapter(null));
+    }
+
+    @Test
+    void adapterRejectsNullPlan() {
+        assertThrows(NullPointerException.class, () -> new OwlScrollNotificationAdapter(new LegacyOwlScroll()).send(null));
+    }
+}
+
+//
+
+open pom.xml for further information
+
+//
+
+the rest of the files were completed already, thesse are the ones left to be compleyed
+
+GuildLogTest.java
+
+DeliveryPlannerTest.java 
+ 
+NotificationAdapterTest.java
+
+//
+
+sorry, here are the already completed filess for you to reference.
+
+CloudDragon.java
+
+Creature.java
+
+TunnelMole.java
+
+RealmFactory.java
+
+RealmFactoryProvider.java
+
+SkyRealmFactory.java
+
+UndergroundRealmFactory.java
+
+DeliveryPlan.java
+
+DeliveryRequest.java
+
+PackageType.java
+
+RealmType.java
+
+GlowStoneSeal.java
+
+PackageSeal.java
+
+SkyRibbonSeal.java
+
+CarefulDeliveryStrategy.java
+
+DeliveryCostStrategy.java
+
+ExpressDeliveryStrategy.java
+
+StandardDeliveryStrategy.java
+
+what did you reference in order to write the code, give example as if i were to do this by hand
+
+### AI Outputs
+
+This test only exercises the **Adapter pattern**: `LegacyOwlScroll` is the adaptee, `NotificationChannel` is the target interface, and `OwlScrollNotificationAdapter` bridges the two. The other three patterns (Strategy, Abstract Factory, Singleton) will have to come from your other test files, so send those over when you're ready.
+
+Here are the three classes this test needs, all in `edu.oop.guild.notification`.
+
+**NotificationChannel.java** (target interface)
+```java
+package edu.oop.guild.notification;
+
+import edu.oop.guild.model.DeliveryPlan;
+
+public interface NotificationChannel {
+    String send(DeliveryPlan plan);
+}
+```
+
+**LegacyOwlScroll.java** (adaptee, the old API with its own incompatible method)
+```java
+package edu.oop.guild.notification;
+
+public class LegacyOwlScroll {
+    public String dispatchScroll(String recipient, String inscription) {
+        if (recipient == null || recipient.isBlank()) {
+            throw new IllegalArgumentException("Recipient must not be blank");
+        }
+        if (inscription == null || inscription.isBlank()) {
+            throw new IllegalArgumentException("Inscription must not be blank");
+        }
+        return "Owl scroll sent to " + recipient + ": " + inscription;
+    }
+}
+```
+
+**OwlScrollNotificationAdapter.java** (adapter)
+```java
+package edu.oop.guild.notification;
+
+import edu.oop.guild.model.DeliveryPlan;
+import java.util.Objects;
+
+public class OwlScrollNotificationAdapter implements NotificationChannel {
+    private final LegacyOwlScroll legacyOwlScroll;
+
+    public OwlScrollNotificationAdapter(LegacyOwlScroll legacyOwlScroll) {
+        this.legacyOwlScroll = Objects.requireNonNull(legacyOwlScroll, "legacyOwlScroll");
+    }
+
+    @Override
+    public String send(DeliveryPlan plan) {
+        Objects.requireNonNull(plan, "plan");
+
+        String recipient = plan.request().realm().getDisplayName();   // "Sky Kingdom"
+        String inscription = plan.creature().getName() + " delivers "
+                + plan.description() + " for " + plan.cost() + " coins";
+
+        return legacyOwlScroll.dispatchScroll(recipient, inscription);
+    }
+}
+```
+
+**What the test tells you**
+- `NullPointerException` for a null scroll or null plan means `Objects.requireNonNull`, while `IllegalArgumentException` for blank inputs is the legacy class's own validation.
+- The expected output, `"Nimbus the Cloud Dragon delivers ☁ Potion case to Sky Kingdom ☁ for 26 coins"`, is built from three parts of the plan: the creature's full name ("Nimbus the Cloud Dragon"), the description string, and the cost.
+- The recipient, `"Sky Kingdom"`, comes from `RealmType.SKY`.
+
+**What I had to guess**
+The accessors in the adapter (`plan.request().realm().getDisplayName()`, `plan.creature().getName()`, `plan.description()`, `plan.cost()`) are placeholders. They depend on how `DeliveryPlan`, `DeliveryRequest`, `RealmType` and `CloudDragon` are written, and those classes come from other tests. Once you share those (or tell me their constructors and getters), I can fix the names, and I can also build out Strategy, Abstract Factory and Singleton from the rest of the tests.
+
+I haven't opened your `pom.xml`. If you want, I can check the Java version and JUnit setup so the code matches (for example, whether you can use `record` for `DeliveryPlan`).
+
+//
+
+The pom tells me a few things that change how the code should be written.
+
+**What it says**
+- **Java 17.** You can use `record` for `DeliveryPlan` and `DeliveryRequest`, and `String.isBlank()` (which my `LegacyOwlScroll` already uses) is available. Records also fit the test: `new DeliveryPlan(request, new CloudDragon(), "...", 26)` and the adapter's `plan.request()` and `plan.cost()` calls both match record accessor style.
+- **JUnit 5.10.2 via the `junit-jupiter` aggregate.** That includes `junit-jupiter-params`, so `@ParameterizedTest` and `@MethodSource` work without extra dependencies.
+- **No Mockito or other libraries.** Nothing can be mocked, so your classes need real, testable implementations.
+- **UTF-8 source encoding.** The `☁` characters in the test strings are fine.
+
+**The important one: JaCoCo requires 100% coverage**
+The `verify` phase fails the build unless **100% of lines and 100% of instructions** in the whole project are covered by tests. For you this means:
+- **Don't add code the tests don't exercise.** Extra getters, `toString()` overrides, helper methods or fallback branches will fail `mvn verify` unless a test calls them. Write only what the tests demand.
+- **The adapter code I gave you is safe.** Every line is hit: the null-scroll and null-plan tests cover both `requireNonNull` calls, and the four invalid-scroll cases cover both `throw` lines in `LegacyOwlScroll`.
+- **Records and enums are mostly fine.** JaCoCo 0.8.12 ignores compiler-generated `equals`, `hashCode` and `toString` on records, and `values()` and `valueOf()` on enums.
+- **Singletons need care.** A private constructor is only covered if a test calls `getInstance()`, and any extra branches (like lazy-init null checks) need tests that reach both paths.
+
+This also helps you work backwards from the tests: if a line can't be justified by an assertion in some test, it probably shouldn't exist.
+
+For the other three patterns, send me the remaining test files (or paste them) and I'll build the Strategy, Abstract Factory and Singleton code the same way. I can also write the model classes (`DeliveryPlan`, `DeliveryRequest`, `PackageType`, `RealmType`, `CloudDragon`) so the adapter's guessed accessors line up with real ones.
+
+//
+
+Those tests show my earlier guesses for the adapter were wrong (`DeliveryPlan` isn't accessed like a record). I'll check whether any of the already-completed files were uploaded too.
+
+I'll write the five classes these three tests need: `GuildLog`, `DeliveryPlanner` and the three notification classes.
+
+I wrote the five missing classes, but `DeliveryPlanner` and the adapter call methods on your finished classes that I couldn't see, so I guessed some names. I haven't compiled or run any of it.
+
+| Class | Pattern | Test it satisfies |
+|---|---|---|
+| `GuildLog` | Singleton | `GuildLogTest` |
+| `NotificationChannel`, `LegacyOwlScroll`, `OwlScrollNotificationAdapter` | Adapter | `NotificationAdapterTest` |
+| `DeliveryPlanner` | Uses Abstract Factory, Strategy and Singleton together | `DeliveryPlannerTest` |
+
+**What the tests fix**
+- **`GuildLog`:** it uses eager initialization, a private constructor and an unmodifiable `entries()` view. `record(null)` throws `NullPointerException`, as the test expects.
+- **`DeliveryPlan`:** it is not a record. The tests call `getCourier()`, `getSealedLabel()` and `getPriceInCoins()`, and the constructor takes `(request, courier, label, price)`. My first adapter used the wrong accessors; the new one uses these.
+- **`DeliveryPlanner`:** it follows the test order. Null checks come first, then the courier is built from the factory and checked, and only then are the label and price computed and the log written. That order is why `failedPlanDoesNotWriteToLog` passes.
+
+**Names I guessed**
+
+If any of these differ in your existing code, fix them; they are the only places where the new code touches your finished classes.
+
+| Where | Guess |
+|---|---|
+| `DeliveryPlanner` | `RealmFactory.createCourier()` returns a `Courier` (in `edu.oop.guild.creature`) |
+| `DeliveryPlanner` | `courier.canCarry(request)` is what throws `IllegalStateException` for the wrong realm |
+| `DeliveryPlanner` | `realmFactory.createSealer().seal(request)` builds `"☁ Snack crate to Sky Kingdom ☁"` |
+| `DeliveryPlanner` | `costStrategy.calculateCost(request, courier)` returns an `int` |
+| Adapter | `plan.getRequest().getRealm().getDisplayName()` returns `"Sky Kingdom"` |
+| Adapter and planner | `courier.getName()` returns `"Nimbus the Cloud Dragon"` |
+
+If you paste `RealmFactory`, `DeliveryCostStrategy`, `DeliveryPlan` and the creature base class, I can correct the calls to match.
+
+**Coverage**
+These classes add no code that the tests don't exercise, so they shouldn't break the 100% JaCoCo check.
+
+Thanks, that settles the guesses. I'll update the planner and adapter to use your real method names.
+
+I updated `DeliveryPlanner` and `OwlScrollNotificationAdapter` to use your real classes. `GuildLog`, `NotificationChannel` and `LegacyOwlScroll` didn't need changes. I haven't compiled or run `mvn verify`, but I traced the test values by hand and they match.
+
+**What changed**
+- **`OwlScrollNotificationAdapter`:**
+  - The recipient comes from `plan.getRequest().getDestinationRealm().displayName()`.
+  - The message comes from your existing `plan.summary()`, which already produces `"Nimbus the Cloud Dragon delivers ☁ … ☁ for 26 coins"`, so the adapter doesn't rebuild it.
+- **`DeliveryPlanner`:**
+  - The courier comes from `realmFactory.createCourier()`, and `courier.canCarry(request)` decides whether to throw `IllegalStateException`.
+  - The label is `PackageType.label() + " to " + RealmType.displayName()`, then `realmFactory.createSeal().apply(...)`.
+  - The price comes from `costStrategy.estimateCoins(request)`.
+  - It logs `plan.summary()` only after the `DeliveryPlan` is successfully built.
+
+**Hand-traced against the tests**
+- **Sky:** the Food, 2 kg, 5 leagues, Standard request costs 10 + 2 + 10 = 22, with label `☁ Snack crate to Sky Kingdom ☁`. The log entry reads `Nimbus the Cloud Dragon delivers ☁ Snack crate to Sky Kingdom ☁ for 22 coins`.
+- **Underground:** the Artifact, 10 kg, 3 leagues, fragile, Express request costs 25 + 20 + 12 + 10 = 67, carried by `TunnelMole` (30 kg capacity).
+- **Wrong realm:** a Potion headed Underground with the Sky factory fails `canCarry`, because `CloudDragon` is native to `SKY`. The exception is thrown before `log.record`, so the log stays empty.
+
+**Coverage**
+Everything I added is exercised by the tests, so it shouldn't trip the 100% JaCoCo rule. Your own classes may not be fully covered by these tests alone. `RealmFactoryProvider`, `CarefulDeliveryStrategy` and the `durability()` methods in the seal classes aren't used by the three tests you gave me, so I assume your earlier tests cover them. If `mvn verify` still reports a coverage gap, send me the report and I'll track it down.
+
+//
