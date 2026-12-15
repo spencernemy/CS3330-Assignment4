@@ -1967,7 +1967,7 @@ This will test your completed components and check their code coverage in one ru
 Send me the console output afterward. Compilation is now confirmed, but we still need to verify that your implementations behave correctly and meet the coverage requirements.
 ```
 
-### Reflection
+### Spencer Reflection
 
 I accepted most of the AI output. A lot of it was actually just information to help me understand the assignment and each task that I needed to complete. I did verify the code and approved it, and it seemed to work correctly. I am satisfied with its results.
 
